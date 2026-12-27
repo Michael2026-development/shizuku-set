@@ -1,0 +1,89 @@
+@property --order-ring {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  /* Palette (Exact chawanset.com & DESIGN.md tokens) */
+  --bg-dark: #2f342c;
+  --bg-dark-rgb: 47, 52, 44;
+  --bg-light: #b4b8a9;
+  --bg-light-rgb: 180, 184, 169;
+  --order: #22251f;
+  --order-rgb: 34, 37, 31;
+  --accent-stone: #b1b09e;
+  --accent-stone-rgb: 177, 176, 158;
+  --accent-matcha: #b5c77a;
+  --accent-matcha-rgb: 181, 199, 122;
+  --ink: #151712;
+  --ink-rgb: 21, 23, 18;
+  --white: #ffffff;
+  --white-rgb: 255, 255, 255;
+  --black: #000000;
+  --black-rgb: 0, 0, 0;
+
+  /* Finish / Glaze Tokens */
+  --shiro: #dcd6ca;
+  --koge: #7a3e1c;
+  --kuro: #1e1d1b;
+  --seal: #a83a2c;
+
+  /* Typography */
+  --font-sans: "Inter Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Azeret Mono", ui-monospace, "Courier New", monospace;
+  --font-jp: "Kaisei Tokumin", "Hiragino Mincho ProN", "Yu Mincho", serif;
+
+  --font-size-display-m: clamp(3.25rem, 10.4vw, 9.4375rem);
+  --font-size-heading: clamp(2.5rem, 5.1vw, 4.625rem);
+  --font-size-statement: clamp(1.5rem, 3.05vw, 2.75rem);
+  --font-size-body-l: clamp(1.125rem, 1.66vw, 1.5rem);
+  --font-size-body-m: clamp(1rem, 1.38vw, 1.25rem);
+  --font-size-body-s: 0.9375rem;
+  --font-size-nav: 0.875rem;
+  --font-size-caption: 0.75rem;
+  --font-size-mono: 0.6875rem;
+
+  /* 15-Column Editorial Viewport Grid */
+  --grid-columns: 15;
+  --grid-margin: clamp(16px, 3.611vw, 52px);
+  --grid-gutter: clamp(12px, 1.388vw, 20px);
+  --grid-column: calc((100vw - 2 * var(--grid-margin) - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns));
+
+  /* Spacing Scale (16 / 20 / 24 / 28 / 32 / 52 / 92) */
+  --space-xxs: 16px;
+  --space-xs: 20px;
+  --space-sm: 24px;
+  --space-md: 28px;
+  --space-lg: 32px;
+  --space-xl: 52px;
+  --space-xxl: 92px;
+  --space-top: clamp(72px, 6.4vw, 92px);
+  --space-bottom: clamp(20px, 2.22vw, 32px);
+
+  /* Radii & Controls */
+  --radius-none: 0px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --size-button: 40px;
+  --border-hairline: 1px;
+
+  /* Easing */
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --grid-columns: 8;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --grid-columns: 4;
+    --grid-margin: 16px;
+    --grid-gutter: 12px;
+    --size-button: 36px;
+  }
+}

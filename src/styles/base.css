@@ -1,0 +1,228 @@
+/* ==========================================================================
+   BASE RESET & ACCESSIBILITY UTILITIES
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg-dark);
+  color: var(--white);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-dark);
+  color: var(--white);
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:where(a, button, input):focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--accent-stone);
+  color: var(--black);
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-nav);
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   PER-CHARACTER .roll HOVER ANIMATION (Exact chawanset.com mechanic)
+   ========================================================================== */
+.roll {
+  display: inline-block;
+  position: relative;
+}
+
+.roll__chars {
+  display: inline-block;
+  white-space: nowrap;
+  clip-path: inset(-0.22em 0);
+}
+
+.roll__char {
+  display: inline-block;
+  position: relative;
+  transition: transform 0.4s var(--ease-inout);
+  transition-delay: calc(var(--i, 0) * 11ms);
+}
+
+.roll__char::before,
+.roll__char::after {
+  content: attr(data-char);
+}
+
+.roll__char::after {
+  position: absolute;
+  top: calc(100% + 0.4em);
+  left: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:hover .roll__char,
+  a:focus-visible .roll__char,
+  button:not(:disabled):hover .roll__char,
+  button:focus-visible .roll__char {
+    transform: translateY(calc(-100% - 0.4em));
+    transition-duration: 0.6s;
+    transition-timing-function: var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 22ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll__char {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   APP PRELOADER (app-loader)
+   ========================================================================== */
+.app-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background-color: var(--bg-dark);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.app-loader.is-done {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.app-loader__mark {
+  width: 68px;
+  display: block;
+}
+
+.app-loader__cell {
+  aspect-ratio: 300 / 276;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.app-loader__cell + .app-loader__cell {
+  margin-top: 4px;
+}
+
+.app-loader__move {
+  display: block;
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-loader__move {
+    animation: loader-cycle 1.8s var(--ease-inout) infinite;
+  }
+  .app-loader__cell + .app-loader__cell .app-loader__move {
+    animation-delay: 100ms;
+  }
+}
+
+@keyframes loader-cycle {
+  0% { transform: translateY(104%); }
+  25%, 70% { transform: translateY(0%); }
+  100% { transform: translateY(-104%); }
+}
+
+.app-loader__tile {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: currentColor;
+}
+
+.app-loader__glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-jp);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--bg-dark);
+}
+
+.app-loader__word {
+  position: absolute;
+  bottom: var(--space-bottom);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-loader__word.is-left {
+  left: var(--grid-margin);
+}
+
+.app-loader__word.is-right {
+  right: var(--grid-margin);
+}

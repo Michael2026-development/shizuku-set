@@ -1,0 +1,1122 @@
+/* ==========================================================================
+   PINNED FILM STAGE & WEBGL CANVAS
+   ========================================================================== */
+.film-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.film-stage__bg {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bg-dark);
+  transition: background-color 0.65s var(--ease-out);
+  z-index: 0;
+}
+
+.film-stage.is-light-bg .film-stage__bg {
+  background-color: var(--bg-light);
+}
+
+.film-scene__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  color: var(--white);
+  will-change: opacity, transform;
+}
+
+.scene.is-light {
+  color: var(--ink);
+}
+
+.scene.is-active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Scroll room gives smooth runway for all 16 scenes */
+.film-room {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.track-step {
+  height: 120dvh;
+}
+
+.track-step.is-orbit {
+  height: 260dvh;
+}
+
+.track-step.is-long {
+  height: 220dvh;
+}
+
+/* ==========================================================================
+   SCENE 00B — #ORBIT EXPLODED BREAKDOWN OVERLAY METADATA
+   ========================================================================== */
+.film-orbit__left {
+  position: absolute;
+  left: var(--grid-margin);
+  bottom: var(--space-bottom);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.film-orbit__tag {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.56);
+  line-height: 1.1;
+}
+
+.film-orbit__active {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.film-orbit__right {
+  position: absolute;
+  right: var(--grid-margin);
+  bottom: var(--space-bottom);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.74);
+  text-align: right;
+  line-height: 1.1;
+}
+
+@media (max-width: 767px) {
+  .film-orbit__right {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   SCENE 00 — HERO (SHIZUKU)
+   ========================================================================== */
+.film-hero__stage-word {
+  --word-top: clamp(66px, 6.2vw, 88px);
+  position: absolute;
+  left: var(--grid-margin);
+  right: var(--grid-margin);
+  top: var(--word-top);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: var(--hero-word-size, clamp(64px, 19.5vw, 310px));
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: left;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.film-hero__stage-word-inner {
+  display: inline-block;
+  transform-origin: left top;
+}
+
+@media (max-width: 767px) {
+  .film-hero__stage-word {
+    --word-top: 76px;
+  }
+}
+
+.film-hero {
+  --under-word: var(--hero-under-word, clamp(160px, 24.5vw, 340px));
+}
+
+.film-hero__left-meta {
+  position: absolute;
+  left: var(--grid-margin);
+  top: var(--under-word);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.film-hero__label {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.005em;
+}
+
+.film-hero__coords,
+.film-hero__dims {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.48);
+  line-height: 1.2;
+}
+
+.film-hero__intro {
+  position: absolute;
+  left: var(--grid-margin);
+  bottom: var(--space-bottom);
+  width: calc(5 * var(--grid-column) + 4 * var(--grid-gutter));
+  max-width: 430px;
+  font-size: var(--font-size-body-l);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.12px;
+}
+
+.film-hero__right-meta {
+  position: absolute;
+  right: var(--grid-margin);
+  top: var(--under-word);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.film-hero__caption {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.82);
+}
+
+.film-hero__glaze-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.film-hero__dot {
+  height: 24px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(var(--white-rgb), 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.7);
+  transition: border-color 0.25s var(--ease-out), color 0.25s var(--ease-out), background-color 0.25s var(--ease-out);
+}
+
+.film-hero__dot:hover {
+  border-color: rgba(var(--white-rgb), 0.6);
+  color: var(--white);
+}
+
+.film-hero__dot.is-active {
+  border-color: var(--white);
+  color: var(--white);
+  background-color: rgba(var(--white-rgb), 0.08);
+}
+
+.film-hero__dot-chip {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: block;
+}
+
+.film-hero__dot-chip.is-shiro { background-color: var(--shiro); }
+.film-hero__dot-chip.is-koge { background-color: var(--koge); }
+.film-hero__dot-chip.is-kuro { background-color: var(--kuro); border: 1px solid rgba(var(--white-rgb), 0.35); }
+
+.film-hero__copy {
+  position: absolute;
+  right: var(--grid-margin);
+  bottom: var(--space-bottom);
+  font-size: var(--font-size-body-l);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.12px;
+}
+
+.film-hero__cue {
+  position: absolute;
+  right: var(--grid-margin);
+  bottom: calc(var(--space-bottom) + 34px);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.56);
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 767px) {
+  .film-hero__intro {
+    width: calc(100vw - 2 * var(--grid-margin));
+    bottom: 68px;
+    font-size: 1rem;
+  }
+  .film-hero__right-meta {
+    right: auto;
+    left: var(--grid-margin);
+    top: auto;
+    bottom: 20px;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .film-hero__caption {
+    text-align: left;
+  }
+  .film-hero__glaze-bar,
+  .film-hero__coords,
+  .film-hero__dims,
+  .film-hero__cue {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   SCENES 01, 04, 06, 09 — PARTS TITLE (01–04)
+   ========================================================================== */
+.parts-title__intro {
+  position: absolute;
+  left: var(--grid-margin);
+  top: var(--space-top);
+  width: calc(5 * var(--grid-column) + 4 * var(--grid-gutter));
+  max-width: 440px;
+  font-size: var(--font-size-body-l);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.12px;
+}
+
+.parts-title__caption {
+  position: absolute;
+  right: var(--grid-margin);
+  top: var(--space-top);
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.8);
+}
+
+.parts-title__num,
+.parts-title__jp {
+  position: absolute;
+  top: 48%;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.8);
+}
+
+.parts-title__num {
+  left: var(--grid-margin);
+}
+
+.parts-title__jp {
+  right: var(--grid-margin);
+  text-align: right;
+}
+
+.parts-title__headline {
+  position: absolute;
+  left: var(--grid-margin);
+  bottom: var(--space-bottom);
+  font-size: var(--font-size-heading);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.parts-title.is-middle .parts-title__headline {
+  bottom: 14%;
+}
+
+.parts-title.is-top .parts-title__headline {
+  bottom: auto;
+  top: 53%;
+}
+
+.parts-title__tail {
+  position: absolute;
+  right: var(--grid-margin);
+  bottom: var(--space-bottom);
+  font-size: var(--font-size-heading);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.parts-title.is-top .parts-title__tail {
+  bottom: auto;
+  top: 53%;
+}
+
+@media (max-width: 767px) {
+  .parts-title__intro {
+    width: calc(100vw - 2 * var(--grid-margin));
+    font-size: 1rem;
+  }
+  .parts-title__caption {
+    top: auto;
+    bottom: 112px;
+    right: var(--grid-margin);
+  }
+  .parts-title__num,
+  .parts-title__jp {
+    top: 40%;
+  }
+  .parts-title__tail {
+    bottom: 24px;
+  }
+  .parts-title.is-top .parts-title__headline {
+    top: auto;
+    bottom: 68px;
+  }
+  .parts-title.is-top .parts-title__tail {
+    top: auto;
+    bottom: 24px;
+  }
+}
+
+/* ==========================================================================
+   SCENE 02 — PARTS STATEMENT (Per-character ink fill scrub)
+   ========================================================================== */
+.parts-statement__caption {
+  position: absolute;
+  left: var(--grid-margin);
+  top: var(--space-top);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.8);
+}
+
+.parts-statement__text {
+  position: absolute;
+  left: var(--grid-margin);
+  bottom: var(--space-bottom);
+  width: calc(7 * var(--grid-column) + 6 * var(--grid-gutter));
+  max-width: 680px;
+  font-size: var(--font-size-statement);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  --ink-progress: 0;
+}
+
+.parts-statement__char {
+  opacity: calc(0.24 + 0.76 * clamp(0, (var(--ink-progress) - var(--at)) / 0.14, 1));
+  transition: opacity 0.08s linear;
+}
+
+@media (max-width: 767px) {
+  .parts-statement__text {
+    width: calc(100vw - 2 * var(--grid-margin));
+  }
+}
+
+/* ==========================================================================
+   SCENE 03 — PARTS LIST (Sliding right-hand #B4B8A9 clay panel)
+   ========================================================================== */
+.parts-list {
+  color: var(--ink);
+  --panel-left: calc(var(--grid-margin) + 8 * (var(--grid-column) + var(--grid-gutter)) - var(--grid-gutter));
+}
+
+.parts-list__window {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 calc(var(--panel-left) + (1 - var(--panel, 0)) * (100% - var(--panel-left))));
+}
+
+.parts-list__panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: var(--panel-left);
+  background-color: var(--bg-light);
+}
+
+.parts-list__content {
+  position: absolute;
+  top: var(--space-top);
+  bottom: var(--space-bottom);
+  left: calc(var(--panel-left) + var(--space-lg));
+  right: var(--grid-margin);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.parts-list__mark {
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+}
+
+.parts-list__heading {
+  font-size: clamp(2rem, 3.3vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  margin-top: 20px;
+}
+
+.parts-list__intro {
+  font-size: var(--font-size-body-m);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  max-width: 400px;
+  margin-top: 14px;
+  margin-bottom: auto;
+}
+
+.parts-list__rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 28px;
+}
+
+.parts-list__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.parts-list__rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: rgba(var(--ink-rgb), 0.22);
+  transform-origin: 0% 50%;
+}
+
+.parts-list__rule.is-bottom {
+  top: auto;
+  bottom: 0;
+}
+
+.parts-list__idx {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  color: rgba(var(--ink-rgb), 0.65);
+}
+
+.parts-list__copy {
+  font-size: var(--font-size-body-s);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.parts-list__jp {
+  font-family: var(--font-jp);
+  font-size: 0.875rem;
+  color: rgba(var(--ink-rgb), 0.65);
+}
+
+@media (max-width: 1024px) {
+  .parts-list {
+    --panel-left: 0px;
+  }
+  .parts-list__content {
+    left: var(--grid-margin);
+  }
+}
+
+/* ==========================================================================
+   SCENE 05 — PARTS THERMAL STUDY
+   ========================================================================== */
+.parts-thermal__intro {
+  position: absolute;
+  left: var(--grid-margin);
+  top: var(--space-top);
+  width: 280px;
+  font-size: var(--font-size-body-l);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.12px;
+}
+
+.parts-thermal__caption {
+  position: absolute;
+  right: var(--grid-margin);
+  top: var(--space-top);
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.8);
+}
+
+.parts-thermal__figure {
+  position: absolute;
+  left: var(--grid-margin);
+  bottom: var(--space-bottom);
+  width: min(360px, calc(100vw - 2 * var(--grid-margin)));
+}
+
+.parts-thermal__reading {
+  font-size: clamp(4.5rem, 9vw, 8rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.parts-thermal__scale {
+  margin-top: 20px;
+}
+
+.parts-thermal__bar {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #1b2f45 0%, #3a5d52 30%, #b5c77a 58%, #e2852e 82%, #f23e24 100%);
+}
+
+.parts-thermal__marker {
+  position: absolute;
+  top: -5px;
+  left: 0%;
+  width: 2px;
+  height: 14px;
+  background-color: var(--white);
+  transform: translateX(-50%);
+}
+
+.parts-thermal__row {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.78);
+}
+
+/* ==========================================================================
+   SCENE 07 — PARTS WIREFRAME COUNTER
+   ========================================================================== */
+.parts-wire__count {
+  position: absolute;
+  left: var(--grid-margin);
+  top: 44%;
+  transform: translateY(-50%);
+}
+
+.parts-wire__number {
+  font-size: clamp(4rem, 8.8vw, 7.75rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-matcha);
+}
+
+.parts-wire__count-caption {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.8);
+}
+
+.parts-wire__intro {
+  position: absolute;
+  left: var(--grid-margin);
+  bottom: var(--space-bottom);
+  width: calc(5 * var(--grid-column) + 4 * var(--grid-gutter));
+  max-width: 420px;
+  font-size: var(--font-size-body-l);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.12px;
+}
+
+@media (max-width: 767px) {
+  .parts-wire__intro {
+    width: calc(100vw - 2 * var(--grid-margin));
+  }
+}
+
+/* ==========================================================================
+   SCENE 08 — PARTS X-RAY CUTAWAY (Light stone surface)
+   ========================================================================== */
+.parts-xray__heading {
+  position: absolute;
+  left: var(--grid-margin);
+  top: var(--space-top);
+  max-width: 620px;
+  font-size: var(--font-size-heading);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.parts-xray__caption {
+  position: absolute;
+  right: var(--grid-margin);
+  top: var(--space-top);
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: rgba(var(--ink-rgb), 0.72);
+}
+
+.parts-xray__intro {
+  position: absolute;
+  left: var(--grid-margin);
+  bottom: var(--space-bottom);
+  width: calc(6 * var(--grid-column) + 5 * var(--grid-gutter));
+  max-width: 520px;
+  font-size: var(--font-size-body-l);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.12px;
+}
+
+@media (max-width: 767px) {
+  .parts-xray__caption {
+    display: none;
+  }
+  .parts-xray__intro {
+    width: calc(100vw - 2 * var(--grid-margin));
+    font-size: 1rem;
+  }
+}
+
+/* ==========================================================================
+   SCENES 10–13 — CHŪSHUTSU RITUAL + DIAL + CHECKLIST
+   ========================================================================== */
+.film-how {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.film-dial {
+  position: absolute;
+  right: var(--grid-margin);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.film-dial.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.film-dial__column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+.film-dial__mark {
+  font-family: var(--font-jp);
+  font-size: 1.35rem;
+  line-height: 1;
+  opacity: 0.3;
+  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+}
+
+.film-dial__mark.is-current {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.film-dial__ticks {
+  width: 1px;
+  height: 150px;
+  background-color: rgba(var(--ink-rgb), 0.25);
+  position: relative;
+}
+
+.film-dial__pointer {
+  position: absolute;
+  left: -4px;
+  top: 0%;
+  width: 9px;
+  height: 2px;
+  background-color: var(--ink);
+  transition: top 0.45s var(--ease-out);
+}
+
+.film-steps {
+  position: absolute;
+  left: var(--grid-margin);
+  bottom: var(--space-bottom);
+  width: clamp(230px, 20vw, 290px);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.film-steps.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.film-steps__head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  padding-bottom: 10px;
+  color: rgba(var(--ink-rgb), 0.72);
+}
+
+.film-steps__row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto 18px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(var(--ink-rgb), 0.22);
+  font-size: var(--font-size-nav);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  opacity: 0.45;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.film-steps__row:last-child {
+  border-bottom: 1px solid rgba(var(--ink-rgb), 0.22);
+}
+
+.film-steps__row.is-current {
+  opacity: 1;
+}
+
+.film-steps__row.is-done {
+  opacity: 0.68;
+}
+
+.film-steps__no {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+}
+
+.film-steps__mark {
+  font-family: var(--font-jp);
+  font-size: 0.85rem;
+}
+
+.film-steps__box {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(var(--ink-rgb), 0.45);
+  display: grid;
+  place-items: center;
+}
+
+.film-steps__tick {
+  width: 9px;
+  height: 9px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.film-steps__row.is-done .film-steps__tick,
+.film-steps__row.is-current .film-steps__tick {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.film-ritual__label {
+  position: absolute;
+  left: var(--grid-margin);
+  top: var(--space-top);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--ink-rgb), 0.72);
+}
+
+.film-ritual__title {
+  position: absolute;
+  left: var(--grid-margin);
+  top: calc(var(--space-top) + 28px);
+  max-width: 560px;
+  font-size: var(--font-size-heading);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.film-ritual__body {
+  position: absolute;
+  right: var(--grid-margin);
+  bottom: var(--space-bottom);
+  width: calc(4 * var(--grid-column) + 3 * var(--grid-gutter));
+  max-width: 360px;
+  font-size: var(--font-size-body-m);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.film-sift__data {
+  position: absolute;
+  right: var(--grid-margin);
+  top: var(--space-top);
+  display: flex;
+  gap: 32px;
+}
+
+.film-sift__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: right;
+}
+
+.film-sift__key {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--ink-rgb), 0.65);
+}
+
+.film-sift__value {
+  font-size: var(--font-size-body-l);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.film-water__figure {
+  position: absolute;
+  right: var(--grid-margin);
+  top: var(--space-top);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: rgba(var(--ink-rgb), 0.85);
+}
+
+@media (max-width: 767px) {
+  .film-dial {
+    display: none;
+  }
+  .film-steps {
+    display: none;
+  }
+  .film-ritual__body {
+    left: var(--grid-margin);
+    right: var(--grid-margin);
+    width: auto;
+    font-size: 1rem;
+  }
+  .film-sift__data,
+  .film-water__figure {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   SCENE 14 — THREE FINISHES (CHOOSE A FINISH)
+   ========================================================================== */
+.film-glazes__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.film-glazes__title {
+  display: flex;
+  gap: 0.45em;
+  white-space: nowrap;
+  font-size: var(--font-size-display-m);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.92);
+  will-change: transform;
+}
+
+.film-glazes__controls {
+  position: absolute;
+  top: var(--space-top);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.film-glazes__pill {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(var(--white-rgb), 0.45);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: var(--white);
+  opacity: 0.65;
+  transition: opacity 0.25s var(--ease-out), background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+}
+
+.film-glazes__pill:hover {
+  opacity: 1;
+}
+
+.film-glazes__pill.is-active {
+  background-color: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+  opacity: 1;
+}
+
+.film-glazes__names {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-bottom);
+  transform: translateX(-50%);
+  width: min(320px, calc(100vw - 2 * var(--grid-margin)));
+  text-align: center;
+  display: grid;
+}
+
+.film-glazes__item {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out);
+  pointer-events: none;
+}
+
+.film-glazes__item.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.film-glazes__name {
+  font-size: var(--font-size-body-l);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.film-glazes__name .jp {
+  font-family: var(--font-jp);
+  font-weight: 400;
+  margin-left: 6px;
+}
+
+.film-glazes__note {
+  font-size: var(--font-size-body-s);
+  line-height: 1.2;
+  color: rgba(var(--white-rgb), 0.78);
+}
+
+/* ==========================================================================
+   SCENE 15 — LAID OUT FLAT-LAY
+   ========================================================================== */
+.film-laid__title {
+  position: absolute;
+  left: var(--grid-margin);
+  top: var(--space-top);
+  max-width: 700px;
+  font-size: var(--font-size-heading);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.film-laid__legend {
+  position: absolute;
+  left: var(--grid-margin);
+  right: var(--grid-margin);
+  bottom: var(--space-bottom);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-mono);
+  text-transform: uppercase;
+  color: rgba(var(--ink-rgb), 0.72);
+  border-top: 1px solid rgba(var(--ink-rgb), 0.22);
+  padding-top: 14px;
+}
+
+@media (max-width: 767px) {
+  .film-laid__legend {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+}
