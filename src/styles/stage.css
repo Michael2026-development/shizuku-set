@@ -616,7 +616,7 @@
   position: relative;
   height: 4px;
   width: 100%;
-  background: linear-gradient(90deg, #1b2f45 0%, #3a5d52 30%, #b5c77a 58%, #e2852e 82%, #f23e24 100%);
+  background: linear-gradient(90deg, #12294d 0%, #296b70 25%, #d6b83d 52%, #f5571a 76%, #eb1717 100%);
 }
 
 .parts-thermal__marker {

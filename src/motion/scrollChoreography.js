@@ -91,6 +91,7 @@ export function initScrollChoreography({
 
     filmStage?.classList.toggle('is-light-bg', Boolean(def.light));
     chrome?.classList.toggle('is-light-mode', Boolean(def.light));
+    chrome?.classList.toggle('is-panel-open', Boolean(def.panelOpen));
     chrome?.style.setProperty('--nav-shift', def.panelOpen ? '-140px' : '0px');
 
     document.querySelectorAll('.chrome__link').forEach((link) => {

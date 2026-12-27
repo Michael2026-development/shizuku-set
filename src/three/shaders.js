@@ -1,5 +1,11 @@
 import * as THREE from 'three';
 
+/**
+ * Thermographic camera GLSL shader for the stoneware carafe:
+ * - Blazing crimson-red / hot orange (92°C) inside the cavity & upper thermal zone
+ * - Smooth gradient down through warm amber into cool slate-teal / deep blue (34°C)
+ *   around the lower fluted hand grip.
+ */
 export function createThermalMaterial() {
   const uniforms = {
     uHeat: { value: 0.0 },
@@ -10,6 +16,9 @@ export function createThermalMaterial() {
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
     side: THREE.DoubleSide,
     uniforms,
     vertexShader: `
@@ -33,26 +42,37 @@ export function createThermalMaterial() {
       varying vec3 vViewDir;
 
       vec3 thermalRamp(float t) {
-        vec3 c0 = vec3(0.08, 0.14, 0.24);
-        vec3 c1 = vec3(0.18, 0.34, 0.30);
-        vec3 c2 = vec3(0.71, 0.78, 0.48);
-        vec3 c3 = vec3(0.88, 0.52, 0.18);
-        vec3 c4 = vec3(0.95, 0.24, 0.14);
-        if (t < 0.25) return mix(c0, c1, t / 0.25);
-        if (t < 0.52) return mix(c1, c2, (t - 0.25) / 0.27);
-        if (t < 0.78) return mix(c2, c3, (t - 0.52) / 0.26);
-        return mix(c3, c4, clamp((t - 0.78) / 0.22, 0.0, 1.0));
+        vec3 c0 = vec3(0.07, 0.16, 0.30); // deep cool blue (20°C foot)
+        vec3 c1 = vec3(0.16, 0.42, 0.44); // cool teal grip (34°C lower outside)
+        vec3 c2 = vec3(0.84, 0.72, 0.24); // warm golden amber (58°C mid wall)
+        vec3 c3 = vec3(0.96, 0.34, 0.10); // hot vermilion-orange (78°C upper wall)
+        vec3 c4 = vec3(0.92, 0.09, 0.09); // blazing crimson red (92°C core & rim)
+        vec3 c5 = vec3(1.00, 0.46, 0.28); // white-hot inner coffee core highlight
+        if (t < 0.22) return mix(c0, c1, t / 0.22);
+        if (t < 0.46) return mix(c1, c2, (t - 0.22) / 0.24);
+        if (t < 0.68) return mix(c2, c3, (t - 0.46) / 0.22);
+        if (t < 0.90) return mix(c3, c4, (t - 0.68) / 0.22);
+        return mix(c4, c5, clamp((t - 0.90) / 0.10, 0.0, 1.0));
       }
 
       void main() {
-        float h = clamp((vLocalPos.y + 0.95) / 1.75, 0.0, 1.0);
+        // Height normalized along carafe body (-0.96 bottom foot -> +0.78 top rim)
+        float h = clamp((vLocalPos.y + 0.96) / 1.74, 0.0, 1.0);
         float r = length(vLocalPos.xz);
-        float innerBias = smoothstep(0.82, 0.45, r);
-        float pulse = sin(uTime * 1.4 + vLocalPos.y * 3.0) * 0.03;
-        float temp = clamp((0.16 + h * 0.42 + innerBias * 0.48 + pulse) * uHeat, 0.0, 1.0);
-        float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 1.8);
-        vec3 col = thermalRamp(temp) + vec3(0.12, 0.16, 0.08) * fresnel * 0.45;
-        gl_FragColor = vec4(col, uOpacity * 0.94);
+
+        // Inner cavity wall (r < 0.77) radiates intense 92°C red heat;
+        // outer fluted wall stays cool blue-teal at the grip and warms to orange-red near the top rim!
+        float isInner = smoothstep(0.79, 0.72, r);
+        float pulse = sin(uTime * 1.6 + vLocalPos.y * 3.5) * 0.025;
+
+        float outerTemp = mix(0.08, 0.84, pow(h, 1.25));
+        float innerTemp = mix(0.82, 0.98, h);
+        float baseTemp = mix(outerTemp, innerTemp, isInner);
+
+        float temp = clamp((baseTemp + pulse) * uHeat, 0.0, 1.0);
+        float fresnel = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewDir))), 2.0);
+        vec3 col = thermalRamp(temp) + vec3(0.18, 0.04, 0.02) * fresnel * uHeat * 0.45;
+        gl_FragColor = vec4(col, uOpacity * 0.96);
       }
     `,
   });

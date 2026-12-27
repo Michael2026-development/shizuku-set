@@ -292,13 +292,26 @@ export class ShizukuScene {
     footMesh.position.y = -0.955;
     this.carafeGroup.add(footMesh);
 
+    // Thermal overlay shell on BOTH outer & inner walls of the carafe (zero z-fighting via polygonOffset)
     this.thermalMesh = new THREE.Mesh(carafeGeo.clone(), this.thermalMat);
-    this.thermalMesh.scale.setScalar(1.004);
+    this.thermalMesh.renderOrder = 4;
     this.carafeGroup.add(this.thermalMesh);
 
     this.carafeXray = new THREE.Mesh(carafeGeo.clone(), this.xrayGhostMat);
     this.carafeXray.scale.setScalar(1.006);
     this.carafeGroup.add(this.carafeXray);
+
+    // Glowing hot coffee core surface inside the carafe during Thermal Study
+    this.thermalCoreMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color('#ff2214'),
+      transparent: true,
+      opacity: 0,
+    });
+    this.thermalCoreDisc = new THREE.Mesh(new THREE.CircleGeometry(0.71, 48), this.thermalCoreMat);
+    this.thermalCoreDisc.rotation.x = -Math.PI / 2;
+    this.thermalCoreDisc.position.y = 0.24;
+    this.thermalCoreDisc.visible = false;
+    this.carafeGroup.add(this.thermalCoreDisc);
 
     this.coffeeLiquid = new THREE.Mesh(new THREE.CylinderGeometry(0.71, 0.65, 0.55, 48), this.coffeeMat);
     this.coffeeLiquid.position.y = -0.54;
@@ -617,9 +630,13 @@ export class ShizukuScene {
     }
 
     this.thermalUniforms.uTime.value = elapsed;
-    this.thermalUniforms.uHeat.value = THREE.MathUtils.clamp(this.live.thermal * 1.15, 0, 1);
+    this.thermalUniforms.uHeat.value = THREE.MathUtils.clamp(this.live.thermal * 1.1, 0, 1);
     this.thermalUniforms.uOpacity.value = this.live.thermal;
     this.thermalMesh.visible = this.live.thermal > 0.01;
+    if (this.thermalCoreDisc && this.thermalCoreMat) {
+      this.thermalCoreDisc.visible = this.live.thermal > 0.05;
+      this.thermalCoreMat.opacity = this.live.thermal * 0.92;
+    }
 
     this.steelWireMat.opacity = this.live.wireframe * 0.92;
     this.filterWireMesh.visible = this.live.wireframe > 0.01;

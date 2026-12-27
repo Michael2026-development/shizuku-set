@@ -3,7 +3,7 @@ import { createOrbitRingTexture } from './textures.js';
 
 /**
  * 3D 360° cylindrical orbiting typography ribbon with front/back gl_FrontFacing
- * attenuation and sequential lap unroll synced to scroll progress.
+ * attenuation and seamless 360° wrapping (zero mid-word clipping at the UV seam).
  */
 export function createOrbitTextRing() {
   const tex = createOrbitRingTexture();
@@ -13,7 +13,8 @@ export function createOrbitTextRing() {
     uMap: { value: tex },
     uOpacity: { value: 0.0 },
     uLap: { value: 0.0 },
-    uSlot: { value: 0.12 },
+    // uSlot = 0.0 lands cleanly in the blank whitespace gutter between UKEZARA and SAJI
+    uSlot: { value: 0.0 },
   };
 
   const ringMat = new THREE.ShaderMaterial({
@@ -39,27 +40,34 @@ export function createOrbitTextRing() {
       varying vec2 vUv;
       varying vec3 vNormalV;
 
-      const float RING_SOFT = 0.06;
-      const float RING_FADE = 0.10;
-
       void main() {
         vec4 tex = texture2D(uMap, vUv);
         if (tex.a < 0.01) discard;
 
-        float facing = abs(vNormalV.z);
+        // Smooth sequential unroll (uLap: 0->1) and wipe-out (uLap: 1->2)
+        // When uLap == 1.0 (full orbit), wrapMask == 1.0 seamlessly across all 360 degrees!
         float past = fract(uSlot - vUv.x);
-        float there = smoothstep(0.0, RING_SOFT, uLap - past);
-        float out_ = mix(smoothstep(0.0, RING_FADE, past), 1.0, smoothstep(0.7, 1.0, uLap));
-        float gone = max(0.0, uLap - 1.0);
-        float kept = uLap > 1.0 ? smoothstep(0.0, RING_SOFT, past - gone) : 1.0;
-        float in_ = 1.0 - smoothstep(1.0 - RING_FADE, 1.0, past);
-        float going = kept * mix(1.0, in_, smoothstep(0.7, 1.0, uLap));
+        float soft = 0.14;
 
+        float enterMask = uLap >= 0.99
+          ? 1.0
+          : smoothstep(0.0, soft, (uLap * (1.0 + soft)) - past);
+
+        float exitProgress = max(0.0, uLap - 1.0);
+        float exitMask = exitProgress <= 0.01
+          ? 1.0
+          : smoothstep(0.0, soft, past - (exitProgress * (1.0 + soft) - soft));
+
+        float wrapMask = enterMask * exitMask;
+
+        // Front half: crisp bright white with smooth horizontal cylinder-edge falloff
+        // Back half: naturally mirrored & softly dimmed behind the floating 3D pieces
+        float facing = abs(vNormalV.z);
         float f = gl_FrontFacing
-          ? mix(0.14, 1.0, pow(facing, 1.25))
+          ? mix(0.12, 1.0, pow(facing, 1.25))
           : 0.22 * smoothstep(0.0, 0.42, facing);
 
-        float alpha = tex.a * there * out_ * going * f * uOpacity;
+        float alpha = tex.a * wrapMask * f * uOpacity;
         if (alpha < 0.004) discard;
         gl_FragColor = vec4(tex.rgb, alpha);
       }

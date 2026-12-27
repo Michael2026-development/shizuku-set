@@ -147,9 +147,20 @@
   flex-shrink: 0;
 }
 
-.chrome.is-light-mode .chrome__pill {
+.chrome.is-light-mode .chrome__pill,
+.chrome.is-panel-open .chrome__pill {
   background-color: var(--bg-dark);
   color: var(--white);
+}
+
+.chrome.is-panel-open .chrome__end {
+  color: var(--ink);
+}
+
+@media (max-width: 1024px) {
+  .chrome.is-panel-open {
+    color: var(--ink);
+  }
 }
 
 .chrome__pill:hover {
