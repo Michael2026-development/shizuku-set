@@ -22,20 +22,73 @@
 
 .chrome__mark {
   pointer-events: auto;
-  display: block;
-  width: 24px;
-  height: 24px;
+  display: inline-flex;
+  align-items: center;
   transition: opacity 0.45s var(--ease-out), color 0.45s var(--ease-out);
 }
 
 .chrome__mark:hover {
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
-.chrome__mark-svg {
-  width: 24px;
-  height: 24px;
+.brand-mark {
+  display: flex;
+  flex-direction: column;
+  width: 22px;
+  gap: 2px;
+}
+
+.brand-mark__cell {
+  aspect-ratio: 300 / 276;
   display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-mark__tile {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: currentColor;
+}
+
+.brand-mark__glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-jp);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--bg-dark);
+  transition: color 0.45s var(--ease-out);
+}
+
+.chrome.is-light-mode .brand-mark__glyph {
+  color: var(--bg-light);
+}
+
+@media (max-width: 1024px) {
+  .chrome.is-panel-open .brand-mark__glyph {
+    color: var(--bg-light);
+  }
+}
+
+.menu__brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu__brand-emblem {
+  width: 20px;
+  color: var(--white);
+}
+
+.menu__brand-emblem .brand-mark__glyph {
+  font-size: 10px;
+  color: var(--order);
 }
 
 .chrome__nav {

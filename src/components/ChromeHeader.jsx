@@ -2,6 +2,7 @@ import React from 'react';
 import { NAV_ITEMS } from '../data/specs.js';
 import { UNIT_PRICE } from '../data/glazes.js';
 import { RollText } from './RollText.jsx';
+import { BrandMark } from './BrandMark.jsx';
 
 export function ChromeHeader({ shut, onNavigate, onOpenReservation, onOpenMenu }) {
   return (
@@ -15,10 +16,7 @@ export function ChromeHeader({ shut, onNavigate, onOpenReservation, onOpenMenu }
           onNavigate('top');
         }}
       >
-        <svg className="chrome__mark-svg" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="2" y="1" width="20" height="9" rx="1.5" fill="currentColor" />
-          <path d="M2 12H22V19.5A3.5 3.5 0 0 1 18.5 23H5.5A3.5 3.5 0 0 1 2 19.5Z" fill="currentColor" />
-        </svg>
+        <BrandMark className="chrome__mark-emblem" />
       </a>
 
       <nav className="chrome__nav" aria-label="Primary">

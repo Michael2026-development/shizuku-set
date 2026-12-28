@@ -1,6 +1,7 @@
 import React from 'react';
 import { NAV_ITEMS } from '../data/specs.js';
 import { UNIT_PRICE } from '../data/glazes.js';
+import { BrandMark } from './BrandMark.jsx';
 
 export function MobileMenuDialog({ dialogRef, onClose, onNavigate, onOpenReservation }) {
   return (
@@ -15,8 +16,9 @@ export function MobileMenuDialog({ dialogRef, onClose, onNavigate, onOpenReserva
       <h1 id="mobile-menu-title" className="visually-hidden">Navigation menu</h1>
 
       <div className="menu__top">
-        <span className="menu__brand-label">
-          SHIZUKU <span lang="ja">雫</span>
+        <span className="menu__brand-lockup">
+          <BrandMark className="menu__brand-emblem" />
+          <span className="menu__brand-label">SHIZUKU</span>
         </span>
         <button
           type="button"
